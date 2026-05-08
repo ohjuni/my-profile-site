@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>죠르디 | 집지키기 전문가</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jordi: {
+              50:  '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          animation: {
+            float: 'float 3s ease-in-out infinite',
+            'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
+            'skill-fill': 'skillFill 1.2s ease-out forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%':       { transform: 'translateY(-12px)' },
+            },
+            fadeInUp: {
+              '0%':   { opacity: '0', transform: 'translateY(30px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #052e16 50%, #0f172a 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    /* 글래스모피즘 카드 */
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* 스크롤 애니메이션 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 스킬 바 */
+    .skill-bar-inner {
+      width: 0%;
+      transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .skill-bar-inner.filled {
+      width: var(--target-width);
+    }
+
+    /* 네비게이션 active */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #4ade80;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* 배경 파티클 별 */
+    .star {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      animation: twinkle 4s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50%       { opacity: 0.8; }
+    }
+
+    /* 프로필 링 */
+    .profile-ring {
+      background: conic-gradient(
+        #4ade80 0deg,
+        #22c55e 90deg,
+        #86efac 180deg,
+        #4ade80 270deg,
+        #22c55e 360deg
+      );
+      animation: spin 6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 프로젝트 카드 호버 */
+    .project-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(74, 222, 128, 0.15);
+    }
+
+    /* 태그 */
+    .tag {
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: #86efac;
+      font-size: 0.75rem;
+      padding: 2px 10px;
+      border-radius: 9999px;
+    }
+
+    /* 스크롤바 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 3px; }
+  </style>
+</head>
+<body class="font-sans text-white antialiased">
+
+  <!-- 배경 별 -->
+  <div id="stars-container" aria-hidden="true"></div>
+
+  <!-- ───── 네비게이션 ───── -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <span class="text-jordi-400 font-bold text-xl">🦕 죠르디</span>
+      <ul class="hidden md:flex gap-8 text-sm text-gray-300">
+        <li><a href="#about"   class="nav-link hover:text-jordi-400 transition-colors">소개</a></li>
+        <li><a href="#skills"  class="nav-link hover:text-jordi-400 transition-colors">기술 스택</a></li>
+        <li><a href="#hobbies" class="nav-link hover:text-jordi-400 transition-colors">취미</a></li>
+        <li><a href="#projects" class="nav-link hover:text-jordi-400 transition-colors">프로젝트</a></li>
+        <li><a href="#contact" class="nav-link hover:text-jordi-400 transition-colors">연락처</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ───── HERO ───── -->
+  <section id="hero" class="min-h-screen flex items-center justify-center px-6 pt-20">
+    <div class="text-center max-w-2xl mx-auto">
+
+      <!-- 프로필 이미지 -->
+      <div class="relative inline-block mb-8">
+        <div class="profile-ring w-52 h-52 rounded-full p-1 mx-auto">
+          <div class="w-full h-full rounded-full bg-jordi-950 flex items-center justify-center overflow-hidden">
+            <img
+              src="https://t1.kakaocdn.net/kakaofriend_ip/static/images/niniz/jordy.png"
+              alt="죠르디"
+              class="w-full h-full object-contain animate-[float_3s_ease-in-out_infinite] p-2"
+            />
+          </div>
+        </div>
+        <!-- 온라인 배지 -->
+        <div class="absolute bottom-3 right-3 w-7 h-7 bg-jordi-400 rounded-full border-2 border-jordi-950 flex items-center justify-center text-xs">🏠</div>
+      </div>
+
+      <!-- 이름 & 직책 -->
+      <h1 class="text-5xl md:text-6xl font-black mb-3 bg-gradient-to-r from-jordi-300 via-jordi-400 to-emerald-300 bg-clip-text text-transparent">
+        죠르디
+      </h1>
+      <div class="inline-flex items-center gap-2 glass px-5 py-2 rounded-full mb-6">
+        <span class="w-2 h-2 bg-jordi-400 rounded-full animate-pulse"></span>
+        <span class="text-jordi-300 font-medium text-lg">백수 · 집지키기 전문가</span>
+      </div>
+
+      <p class="text-gray-400 text-lg leading-relaxed mb-10 max-w-lg mx-auto">
+        빙하에서 깨어난 이후 줄곧 집을 지키고 있는<br/>
+        <span class="text-jordi-300 font-semibold">전업 집지킴이</span>입니다. 🦕
+      </p>
+
+      <!-- CTA 버튼 -->
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="#projects"
+           class="bg-jordi-500 hover:bg-jordi-400 text-white font-semibold px-8 py-3 rounded-full transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-jordi-500/30">
+          포트폴리오 보기
+        </a>
+        <a href="#contact"
+           class="glass border border-jordi-500/40 hover:border-jordi-400 text-jordi-300 font-semibold px-8 py-3 rounded-full transition-all duration-300 hover:scale-105">
+          연락하기
+        </a>
+      </div>
+    </div>
+
+    <!-- 스크롤 화살표 -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+      <svg class="w-6 h-6 text-jordi-400/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ───── ABOUT ───── -->
+  <section id="about" class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="reveal text-3xl font-bold text-center mb-16">
+        <span class="text-jordi-400">저에 대해</span> 알아보세요
+      </h2>
+
+      <div class="reveal grid md:grid-cols-3 gap-6">
+        <!-- 카드 1 -->
+        <div class="glass rounded-2xl p-6 text-center hover:border-jordi-500/40 transition-colors">
+          <div class="text-5xl mb-4">🦕</div>
+          <h3 class="text-jordi-300 font-bold text-lg mb-2">이름</h3>
+          <p class="text-gray-300">죠르디</p>
+          <p class="text-gray-500 text-sm mt-1">공룡 / 니니즈</p>
+        </div>
+        <!-- 카드 2 -->
+        <div class="glass rounded-2xl p-6 text-center hover:border-jordi-500/40 transition-colors">
+          <div class="text-5xl mb-4">🏠</div>
+          <h3 class="text-jordi-300 font-bold text-lg mb-2">직업</h3>
+          <p class="text-gray-300">백수</p>
+          <p class="text-gray-500 text-sm mt-1">현 집지킴이 역할 수행 중</p>
+        </div>
+        <!-- 카드 3 -->
+        <div class="glass rounded-2xl p-6 text-center hover:border-jordi-500/40 transition-colors">
+          <div class="text-5xl mb-4">🧊</div>
+          <h3 class="text-jordi-300 font-bold text-lg mb-2">특이사항</h3>
+          <p class="text-gray-300">빙하에서 부활</p>
+          <p class="text-gray-500 text-sm mt-1">경력 불인정으로 재취업 준비 중</p>
+        </div>
+      </div>
+
+      <!-- 소개 텍스트 -->
+      <div class="reveal glass rounded-2xl p-8 mt-8">
+        <p class="text-gray-300 leading-relaxed text-lg">
+          안녕하세요! 저는 <span class="text-jordi-300 font-semibold">죠르디</span>입니다.
+          오랜 시간 빙하 속에 있다가 깨어났지만, 과거의 화려한 경력은 인정받지 못하고
+          현재는 <span class="text-jordi-300 font-semibold">집을 지키는 것</span>에 전념하고 있습니다.
+        </p>
+        <p class="text-gray-300 leading-relaxed text-lg mt-4">
+          저의 강점은 뛰어난 <span class="text-jordi-300 font-semibold">물기</span>와
+          <span class="text-jordi-300 font-semibold">짖기</span> 능력입니다.
+          집을 24시간 365일 철저히 지키며, 언젠가는 정식 취업을 꿈꾸고 있습니다. 🌟
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SKILLS ───── -->
+  <section id="skills" class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="reveal text-3xl font-bold text-center mb-4">
+        <span class="text-jordi-400">기술 스택</span>
+      </h2>
+      <p class="reveal text-center text-gray-500 mb-16">죠르디의 핵심 역량입니다</p>
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <!-- 물기 -->
+        <div class="reveal glass rounded-2xl p-8">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-14 h-14 bg-jordi-500/20 rounded-xl flex items-center justify-center text-3xl">🦷</div>
+            <div>
+              <h3 class="text-jordi-300 font-bold text-xl">물기</h3>
+              <p class="text-gray-500 text-sm">Biting · Master Level</p>
+            </div>
+          </div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span class="text-gray-400">숙련도</span>
+            <span class="text-jordi-400 font-bold">98%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+            <div class="skill-bar-inner h-full bg-gradient-to-r from-jordi-600 to-jordi-400 rounded-full" style="--target-width: 98%"></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag">위협적 물기</span>
+            <span class="tag">부드러운 물기</span>
+            <span class="tag">경고용 물기</span>
+          </div>
+        </div>
+
+        <!-- 짖기 -->
+        <div class="reveal glass rounded-2xl p-8">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-14 h-14 bg-jordi-500/20 rounded-xl flex items-center justify-center text-3xl">📢</div>
+            <div>
+              <h3 class="text-jordi-300 font-bold text-xl">짖기</h3>
+              <p class="text-gray-500 text-sm">Barking · Expert Level</p>
+            </div>
+          </div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span class="text-gray-400">숙련도</span>
+            <span class="text-jordi-400 font-bold">95%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+            <div class="skill-bar-inner h-full bg-gradient-to-r from-jordi-600 to-jordi-400 rounded-full" style="--target-width: 95%"></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag">대형 짖기</span>
+            <span class="tag">연속 짖기</span>
+            <span class="tag">새벽 특수 짖기</span>
+          </div>
+        </div>
+
+        <!-- 집지키기 -->
+        <div class="reveal glass rounded-2xl p-8">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-14 h-14 bg-jordi-500/20 rounded-xl flex items-center justify-center text-3xl">🏠</div>
+            <div>
+              <h3 class="text-jordi-300 font-bold text-xl">집지키기</h3>
+              <p class="text-gray-500 text-sm">House Guarding · Legendary</p>
+            </div>
+          </div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span class="text-gray-400">숙련도</span>
+            <span class="text-jordi-400 font-bold">100%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+            <div class="skill-bar-inner h-full bg-gradient-to-r from-yellow-500 to-jordi-400 rounded-full" style="--target-width: 100%"></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag">24시간 경계</span>
+            <span class="tag">침입자 탐지</span>
+            <span class="tag">우체부 대응</span>
+          </div>
+        </div>
+
+        <!-- 낮잠 -->
+        <div class="reveal glass rounded-2xl p-8">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-14 h-14 bg-jordi-500/20 rounded-xl flex items-center justify-center text-3xl">😴</div>
+            <div>
+              <h3 class="text-jordi-300 font-bold text-xl">낮잠 자기</h3>
+              <p class="text-gray-500 text-sm">Napping · God Level</p>
+            </div>
+          </div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span class="text-gray-400">숙련도</span>
+            <span class="text-jordi-400 font-bold">∞%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+            <div class="skill-bar-inner h-full bg-gradient-to-r from-purple-600 to-pink-400 rounded-full" style="--target-width: 100%"></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="tag">쇼파 낮잠</span>
+            <span class="tag">햇빛 아래 낮잠</span>
+            <span class="tag">아무데서나</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── HOBBIES ───── -->
+  <section id="hobbies" class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="reveal text-3xl font-bold text-center mb-16">
+        <span class="text-jordi-400">취미 활동</span>
+      </h2>
+
+      <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="glass rounded-2xl p-6 text-center hover:scale-105 transition-transform cursor-default">
+          <div class="text-4xl mb-3">🏠</div>
+          <p class="text-jordi-300 font-semibold">집지키기</p>
+          <p class="text-gray-500 text-xs mt-1">메인 취미</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center hover:scale-105 transition-transform cursor-default">
+          <div class="text-4xl mb-3">🪟</div>
+          <p class="text-jordi-300 font-semibold">창밖 구경</p>
+          <p class="text-gray-500 text-xs mt-1">서브 취미</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center hover:scale-105 transition-transform cursor-default">
+          <div class="text-4xl mb-3">🛋️</div>
+          <p class="text-jordi-300 font-semibold">쇼파 점령</p>
+          <p class="text-gray-500 text-xs mt-1">일상 루틴</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center hover:scale-105 transition-transform cursor-default">
+          <div class="text-4xl mb-3">🍖</div>
+          <p class="text-jordi-300 font-semibold">간식 기다리기</p>
+          <p class="text-gray-500 text-xs mt-1">하루의 낙</p>
+        </div>
+      </div>
+
+      <!-- 취미 설명 -->
+      <div class="reveal glass rounded-2xl p-8 mt-8 flex items-center gap-6">
+        <div class="text-6xl">🏆</div>
+        <div>
+          <h3 class="text-jordi-300 font-bold text-xl mb-2">집지키기 연속 기록</h3>
+          <p class="text-gray-300">
+            집지키기 <span class="text-jordi-400 font-bold text-2xl">1,000일+</span> 연속 달성 🎉<br/>
+            <span class="text-gray-500 text-sm">단 한 번도 집을 비운 적 없는 완벽한 집지킴이</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── PROJECTS ───── -->
+  <section id="projects" class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="reveal text-3xl font-bold text-center mb-4">
+        <span class="text-jordi-400">프로젝트</span> & 포트폴리오
+      </h2>
+      <p class="reveal text-center text-gray-500 mb-16">죠르디의 주요 활동 기록입니다</p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+
+        <!-- 프로젝트 1 -->
+        <div class="reveal project-card glass rounded-2xl overflow-hidden">
+          <div class="h-40 bg-gradient-to-br from-jordi-900 to-jordi-700 flex items-center justify-center text-7xl">
+            🏡
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="tag">완료</span>
+              <span class="tag">24시간</span>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-2">집 완전 방어 프로젝트</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-4">
+              집 출입구 7개 지점을 동시에 관리하는 초대형 집지키기 프로젝트.
+              침입자 0명 달성이라는 경이로운 기록을 세움.
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>🦷 물기</span>
+              <span>·</span>
+              <span>📢 짖기</span>
+              <span>·</span>
+              <span>🏠 집지키기</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 2 -->
+        <div class="reveal project-card glass rounded-2xl overflow-hidden">
+          <div class="h-40 bg-gradient-to-br from-slate-800 to-slate-700 flex items-center justify-center text-7xl">
+            📦
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="tag">진행 중</span>
+              <span class="tag">일상</span>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-2">택배 기사 대응 연구</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-4">
+              매일 오는 택배 기사를 대상으로 최적의 짖기 타이밍을
+              분석하는 장기 연구 프로젝트. 현재 데이터 수집 중.
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>📢 짖기</span>
+              <span>·</span>
+              <span>🧠 전략 수립</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 3 -->
+        <div class="reveal project-card glass rounded-2xl overflow-hidden">
+          <div class="h-40 bg-gradient-to-br from-purple-900 to-pink-900 flex items-center justify-center text-7xl">
+            😴
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="tag">완료</span>
+              <span class="tag">기록</span>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-2">연속 낮잠 세계기록 도전</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-4">
+              집을 지키면서 동시에 낮잠을 자는 멀티태스킹 능력을
+              세상에 알린 역사적인 프로젝트. 본인 신기록 달성.
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>😴 낮잠</span>
+              <span>·</span>
+              <span>🏠 집지키기</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 4 -->
+        <div class="reveal project-card glass rounded-2xl overflow-hidden">
+          <div class="h-40 bg-gradient-to-br from-amber-900 to-orange-800 flex items-center justify-center text-7xl">
+            🍖
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="tag">완료</span>
+              <span class="tag">음식</span>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-2">간식 확보 대작전</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-4">
+              애교와 물기의 완벽한 조합으로 하루 최대 간식 획득량
+              신기록을 달성한 전략적 프로젝트.
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>🦷 물기</span>
+              <span>·</span>
+              <span>🥺 애교</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 5 -->
+        <div class="reveal project-card glass rounded-2xl overflow-hidden">
+          <div class="h-40 bg-gradient-to-br from-cyan-900 to-blue-900 flex items-center justify-center text-7xl">
+            🪟
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="tag">진행 중</span>
+              <span class="tag">관찰</span>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-2">창밖 세계 분석 프로젝트</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-4">
+              매일 창밖을 통해 외부 세계를 관찰하고 데이터를 수집하는
+              장기 관찰 프로젝트. 고양이 목격 횟수 포함.
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>🪟 관찰</span>
+              <span>·</span>
+              <span>📢 짖기</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 프로젝트 6 -->
+        <div class="reveal project-card glass rounded-2xl overflow-hidden">
+          <div class="h-40 bg-gradient-to-br from-jordi-800 to-emerald-900 flex items-center justify-center text-7xl">
+            📝
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="tag">계획 중</span>
+              <span class="tag">꿈</span>
+            </div>
+            <h3 class="text-white font-bold text-lg mb-2">재취업 준비 프로젝트</h3>
+            <p class="text-gray-400 text-sm leading-relaxed mb-4">
+              빙하 시대의 화려한 경력을 현대 이력서에 맞게 재포장하여
+              정식 취업에 도전하는 야심찬 장기 프로젝트.
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <span>💪 도전</span>
+              <span>·</span>
+              <span>✨ 미래</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── CONTACT ───── -->
+  <section id="contact" class="py-24 px-6">
+    <div class="max-w-2xl mx-auto text-center">
+      <h2 class="reveal text-3xl font-bold mb-4">
+        <span class="text-jordi-400">연락하기</span>
+      </h2>
+      <p class="reveal text-gray-400 mb-12">
+        집지키는 중이라 외출은 어렵지만, 연락은 언제든 환영합니다 🏠
+      </p>
+
+      <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+        <a href="mailto:jordi@niniz.com"
+           class="glass rounded-2xl p-6 hover:border-jordi-500/40 transition-all hover:scale-105 group">
+          <div class="text-3xl mb-3">📧</div>
+          <p class="text-jordi-300 font-semibold group-hover:text-jordi-200">이메일</p>
+          <p class="text-gray-500 text-sm mt-1">jordi@niniz.com</p>
+        </a>
+        <a href="#"
+           class="glass rounded-2xl p-6 hover:border-jordi-500/40 transition-all hover:scale-105 group">
+          <div class="text-3xl mb-3">📸</div>
+          <p class="text-jordi-300 font-semibold group-hover:text-jordi-200">인스타그램</p>
+          <p class="text-gray-500 text-sm mt-1">@niniz_official</p>
+        </a>
+        <a href="#"
+           class="glass rounded-2xl p-6 hover:border-jordi-500/40 transition-all hover:scale-105 group">
+          <div class="text-3xl mb-3">💬</div>
+          <p class="text-jordi-300 font-semibold group-hover:text-jordi-200">카카오톡</p>
+          <p class="text-gray-500 text-sm mt-1">집에 있음 (항상)</p>
+        </a>
+      </div>
+
+      <div class="reveal glass rounded-2xl p-6">
+        <p class="text-gray-400 text-sm">
+          ⚠️ 집지키기 중에는 응답이 느릴 수 있습니다.<br/>
+          <span class="text-jordi-400">우체부가 오면 먼저 대응해야 합니다.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── FOOTER ───── -->
+  <footer class="py-10 px-6 border-t border-white/10">
+    <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-gray-500 text-sm">
+      <p>🦕 © 2024 죠르디. 집지키는 중.</p>
+      <p>Made with ❤️ and <span class="text-jordi-400">물기</span></p>
+    </div>
+  </footer>
+
+  <!-- ───── JavaScript ───── -->
+  <script>
+    // 배경 별 생성
+    const starsContainer = document.getElementById('stars-container');
+    for (let i = 0; i < 60; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2.5 + 0.5;
+      star.style.cssText = `
+        width: ${size}px; height: ${size}px;
+        top: ${Math.random() * 100}vh;
+        left: ${Math.random() * 100}vw;
+        animation-delay: ${Math.random() * 5}s;
+        animation-duration: ${3 + Math.random() * 4}s;
+      `;
+      starsContainer.appendChild(star);
+    }
+
+    // IntersectionObserver로 스크롤 reveal 애니메이션
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, idx * 80);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // 스킬 바 애니메이션
+    const skillObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.skill-bar-inner').forEach(bar => {
+            setTimeout(() => bar.classList.add('filled'), 200);
+          });
+          skillObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('#skills .glass').forEach(el => skillObserver.observe(el));
+
+    // 네비 링크 부드러운 스크롤
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // 네비게이션 스크롤 시 배경 강화
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.style.background = 'rgba(5, 46, 22, 0.85)';
+      } else {
+        nav.style.background = '';
+      }
+    });
+  </script>
+
+</body>
+</html>
